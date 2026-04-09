@@ -1,0 +1,116 @@
+<div class="detector-wrapper">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="dna-helix">🧬</div>
+    <h1>Mutant <span class="accent">Detector</span></h1>
+    <p class="subtitle">Análisis de secuencias de ADN para detección de mutantes</p>
+  </header>
+
+  <!-- MAIN CARD -->
+  <div class="card">
+
+    <!-- INPUT SECTION -->
+    <section class="input-section">
+      <div class="section-header">
+        <h2>Secuencia de ADN</h2>
+        <div class="example-btns">
+          <button class="btn-example mutant" (click)="loadExample('mutant')">
+            🧬 Ejemplo Mutante
+          </button>
+          <button class="btn-example human" (click)="loadExample('human')">
+            🧑 Ejemplo Humano
+          </button>
+        </div>
+      </div>
+
+      <div class="textarea-wrapper">
+        <textarea
+          class="dna-textarea"
+          [(ngModel)]="dnaInput"
+          placeholder="Ingresa cada fila en una línea separada&#10;Ejemplo:&#10;ATGCGA&#10;CAGTGC&#10;TTATGT"
+          rows="8"
+          spellcheck="false"
+        ></textarea>
+        <div class="textarea-hint">
+          Una fila por línea &bull; Letras válidas: <strong>A T C G</strong> &bull; Matriz NxN
+        </div>
+      </div>
+
+      <div class="error-message" *ngIf="errorMessage()">
+        ⚠️ {{ errorMessage() }}
+      </div>
+
+      <button
+        class="btn-analyze"
+        (click)="analyze()"
+        [class.loading]="isAnalyzing()"
+        [disabled]="isAnalyzing()"
+      >
+        <span *ngIf="!isAnalyzing()">🔬 Analizar ADN</span>
+        <span *ngIf="isAnalyzing()" class="spinner-text">
+          <span class="dot-pulse">Analizando</span>
+        </span>
+      </button>
+    </section>
+
+    <!-- RESULT SECTION -->
+    <section class="result-section" *ngIf="result()">
+
+      <!-- VERDICT -->
+      <div class="verdict" [class.mutant]="result()!.isMutant" [class.human]="!result()!.isMutant">
+        <div class="verdict-icon">{{ result()!.isMutant ? '☣️' : '✅' }}</div>
+        <div class="verdict-text">
+          <h2>{{ result()!.isMutant ? '¡MUTANTE DETECTADO!' : 'HUMANO NORMAL' }}</h2>
+          <p>{{ result()!.isMutant
+            ? 'Se encontraron ' + result()!.sequences.length + ' secuencias de 4 bases iguales'
+            : 'No se encontraron suficientes secuencias de mutación' }}
+          </p>
+        </div>
+      </div>
+
+      <!-- DNA GRID -->
+      <div class="grid-section">
+        <h3>Visualización de la Matriz</h3>
+        <div
+          class="dna-grid"
+          [style.grid-template-columns]="'repeat(' + result()!.grid[0].length + ', 1fr)'"
+        >
+          <ng-container *ngFor="let row of result()!.grid; let r = index">
+            <div
+              *ngFor="let cell of row; let c = index"
+              class="cell"
+              [class.highlighted]="cell.highlighted"
+              [style.background-color]="cell.highlighted ? getCellColor(cell.sequenceIndex) : ''"
+              [title]="'[' + r + ',' + c + '] ' + cell.letter"
+            >
+              {{ cell.letter }}
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- SEQUENCES LIST -->
+      <div class="sequences-section" *ngIf="result()!.sequences.length > 0">
+        <h3>Secuencias Encontradas</h3>
+        <div class="sequences-list">
+          <div
+            class="sequence-badge"
+            *ngFor="let seq of result()!.sequences; let i = index"
+            [style.border-color]="getCellColor(i)"
+            [style.background-color]="getCellColor(i) + '22'"
+          >
+            <span class="seq-icon">{{ getDirectionIcon(seq.direction) }}</span>
+            <span class="seq-letter" [style.color]="getCellColor(i)">{{ seq.letter }} × 4</span>
+            <span class="seq-dir">{{ seq.direction }}</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <footer class="app-footer">
+    <p>Prueba Técnica &bull; Consultor Angular &bull; 2024</p>
+  </footer>
+</div>
